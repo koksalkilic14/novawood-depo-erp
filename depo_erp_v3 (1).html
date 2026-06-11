@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Novawood Depo ERP</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fff;--bg2:#f7f7f5;--bg3:#efefec;--tx:#1a1a1a;--tx2:#666;--tx3:#999;
+  --bd:rgba(0,0,0,0.12);--bd2:rgba(0,0,0,0.22);
+  --blue:#185FA5;--blbg:#E6F1FB;--bltx:#0C447C;
+  --green:#3B6D11;--gnbg:#EAF3DE;--amber:#854F0B;--ambg:#FAEEDA;
+  --red:#A32D2D;--rdbg:#FCEBEB;--r:8px;--rl:12px;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg3);color:var(--tx);font-size:14px;min-height:100vh}
+.topbar{background:var(--bg);border-bottom:.5px solid var(--bd);padding:0 1.2rem;display:flex;align-items:center;gap:10px;height:54px;position:sticky;top:0;z-index:50}
+.logo-img{height:32px;object-fit:contain}
+.divl{width:.5px;height:24px;background:var(--bd2)}
+.topbar-title{font-size:12px;color:var(--tx2);flex:1}
+.nav{background:var(--bg);border-bottom:.5px solid var(--bd);padding:0 1.2rem;display:flex;gap:2px;overflow-x:auto}
+.nb{padding:10px 14px;border:none;background:none;cursor:pointer;font-size:12px;color:var(--tx2);border-bottom:2px solid transparent;white-space:nowrap}
+.nb.on{color:var(--tx);border-bottom-color:var(--blue);font-weight:600}
+.main{padding:1.2rem;max-width:1280px;margin:0 auto}
+.card{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:1.1rem;margin-bottom:1rem}
+.ctitle{font-size:14px;font-weight:600;margin-bottom:.9rem;display:flex;align-items:center;gap:8px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1rem}
+.metric{background:var(--bg2);border-radius:var(--r);padding:12px;text-align:center}
+.mval{font-size:24px;font-weight:700}.mlbl{font-size:11px;color:var(--tx2);margin-top:2px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 9px;color:var(--tx2);font-weight:500;border-bottom:.5px solid var(--bd);background:var(--bg2);white-space:nowrap}
+td{padding:8px 9px;border-bottom:.5px solid var(--bd);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+.b{display:inline-block;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500}
+.b-ok{background:var(--gnbg);color:var(--green)}.b-low{background:var(--ambg);color:var(--amber)}
+.b-out{background:var(--rdbg);color:var(--red)}.b-pend{background:var(--ambg);color:var(--amber)}
+.b-appr{background:var(--gnbg);color:var(--green)}.b-rej{background:var(--rdbg);color:var(--red)}
+.b-bl{background:var(--blbg);color:var(--bltx)}
+.btn{padding:6px 13px;border-radius:var(--r);border:.5px solid var(--bd2);background:transparent;cursor:pointer;font-size:12px;color:var(--tx);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:var(--bg2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.bp{background:var(--blue);color:#fff;border-color:var(--blue)}.bp:hover{background:var(--bltx)}
+.bg{background:var(--gnbg);color:var(--green);border-color:#C0DD97}.bg:hover{background:#d5eaa8}
+.br{background:var(--rdbg);color:var(--red);border-color:#F7C1C1}
+.bexcel{background:#1D6F42;color:#fff;border-color:#1D6F42}.bexcel:hover{background:#155233}
+.bpdf{background:#C0392B;color:#fff;border-color:#C0392B}.bpdf:hover{background:#922B21}
+.bs{padding:4px 9px;font-size:11px}
+.fr{margin-bottom:10px}
+.fr label{display:block;font-size:11px;color:var(--tx2);margin-bottom:3px;font-weight:500}
+input,select,textarea{width:100%;padding:7px 9px;border:.5px solid var(--bd2);border-radius:var(--r);background:var(--bg);color:var(--tx);font-size:12px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(24,95,165,.1)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.al{padding:9px 12px;border-radius:var(--r);font-size:12px;margin-bottom:10px;display:flex;align-items:flex-start;gap:7px;line-height:1.4}
+.al-i{background:var(--blbg);color:var(--bltx);border-left:3px solid var(--blue)}
+.al-w{background:var(--ambg);color:var(--amber);border-left:3px solid #EF9F27}
+.al-ok{background:var(--gnbg);color:var(--green);border-left:3px solid #639922}
+.al-e{background:var(--rdbg);color:var(--red);border-left:3px solid #E24B4A}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.modal{background:var(--bg);border-radius:var(--rl);padding:1.4rem;width:min(580px,96vw);max-height:92vh;overflow-y:auto;border:.5px solid var(--bd)}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.mh h3{font-size:14px;font-weight:600}
+.steps{display:flex;gap:5px;margin-bottom:1.1rem}
+.step{flex:1;text-align:center;font-size:11px;padding:6px;border-radius:var(--r);background:var(--bg2);color:var(--tx2)}
+.step.done{background:var(--gnbg);color:var(--green)}.step.cur{background:var(--blbg);color:var(--blue);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.8rem}
+.chip{padding:5px 12px;border-radius:20px;border:.5px solid var(--bd2);font-size:11px;cursor:pointer;background:var(--bg)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}.chip.sel{background:var(--blbg);border-color:var(--blue);color:var(--blue);font-weight:600}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.qrc{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:.9rem;text-align:center}
+.qrc h4{font-size:11px;font-weight:600;margin-bottom:6px;line-height:1.3}
+.qrc-img-wrap{width:130px;height:130px;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;background:#fff;border:.5px solid var(--bd);border-radius:var(--r)}
+.file-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.file-item{display:flex;align-items:center;gap:5px;background:var(--bg2);border:.5px solid var(--bd);border-radius:var(--r);padding:4px 8px;font-size:11px}
+.file-thumb{width:32px;height:32px;object-fit:cover;border-radius:4px;cursor:pointer}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg3)}
+.login-box{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:2rem;width:min(360px,94vw);text-align:center}
+.login-logo{height:42px;margin:0 auto 1.2rem;display:block}
+.page{display:none}.page.on{display:block}
+.stag{font-size:10px;background:var(--bg2);padding:2px 5px;border-radius:4px;color:var(--tx2);font-family:monospace}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--tx3);display:inline-block;margin-right:4px}
+.dot.g{background:#639922}.dot.r{background:#E24B4A}.dot.y{background:#EF9F27}
+.ubadge{background:var(--blbg);color:var(--bltx);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:500}
+.role-admin{background:#EAF3DE;color:#27500A;border-radius:20px;padding:2px 8px;font-size:10px}
+.role-sorumlu{background:#FAEEDA;color:#633806;border-radius:20px;padding:2px 8px;font-size:10px}
+.role-user{background:#E6F1FB;color:#0C447C;border-radius:20px;padding:2px 8px;font-size:10px}
+#toast{position:fixed;bottom:1.2rem;right:1.2rem;background:#1a1a1a;color:#fff;padding:9px 16px;border-radius:var(--r);font-size:12px;z-index:999;display:none;max-width:320px}
+/* RAPOR */
+.rapor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:1.2rem}
+.rapor-card{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:1.1rem}
+.rapor-card h3{font-size:13px;font-weight:600;margin-bottom:6px}
+.rapor-card p{font-size:12px;color:var(--tx2);margin-bottom:10px;line-height:1.5}
+.rapor-btns{display:flex;gap:6px;flex-wrap:wrap}
+/* PDF print */
+@media print{
+  .topbar,.nav,#toast,.btn,.nb{display:none!important}
+  .page{display:block!important}
+  body{background:#fff;font-size:11px}
+  .card{border:1px solid #ccc;page-break-inside:avoid;margin-bottom:10px}
+  #print-header{display:block!important}
+}
+#print-header{display:none;text-align:center;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #1a1a1a}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-box">
+    <img src="data:image/png;base64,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" class="login-logo" alt="Novawood">
+    <div style="font-size:16px;font-weight:600;margin-bottom:.3rem">Depo ERP</div>
+    <div style="font-size:12px;color:var(--tx2);margin-bottom:1.5rem">Novawood — Stok Yönetim Sistemi</div>
+    <div class="fr"><label>Kullanıcı Adı</label><input id="l-user" placeholder="kullanici.adi"></div>
+    <div class="fr"><label>Şifre</label><input id="l-pass" type="password" placeholder="••••••"></div>
+    <div id="l-err" style="font-size:11px;color:var(--red);margin-bottom:8px;display:none">Hatalı kullanıcı adı veya şifre</div>
+    <button class="btn bp" style="width:100%;justify-content:center;margin-top:4px" onclick="doLogin()">Giriş Yap</button>
+    <div style="font-size:10px;color:var(--tx3);margin-top:1rem">v3.0 — Depo Şefi: Resul Kalkan</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen" style="display:none">
+<div class="topbar">
+  <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCACUAQ4DASIAAhEBAxEB/8QAHQABAAIDAQEBAQAAAAAAAAAAAAUGAwcIBAECCf/EAE0QAAEDAwMBBAYCCREJAAAAAAEAAgMEBREGByESCBMUMSIyQVFhcRVSCRgjN0J0gZSxFhczNDhTVldykZKys7TB0dMkdoKDoaOk0tT/xAAaAQEBAAMBAQAAAAAAAAAAAAAAAQMEBQIG/8QALxEBAAIBAgMFBQkAAAAAAAAAAAECEQMhBDGhBRJRkbITMjNhcRQiQXOBgpKxs//aAAwDAQACEQMRAD8A7LREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBEyM4z5ogidW6htelrFPerxLJHRwY6yyMvdycDAHKk4JY54WTRODo5GhzXD2gjIK1p2nSRtLW4JGaiL+sp21XyekptIUDY2ujr6KMyOPJGIm4x+UrR1uNpoXmNTl93ztPdjrhnpoTekTXnv0jKat16FXqO42fuOg0bWO6+r1sgHy/KpdUrSv3xtQ+7pb/grqsfZfEanEaVrak7xe8fpFpiOi8Tp1paIr4R1gREXSa4iIgIiICIiAiIgIiICIsXiabve58RF3mcdHWM5+SDKiLE6qpmy906ohEmcdJeM5+SDKiLE6qpmy906ohbJnHSXgH+ZBlREQEREBERAREQFE6h1PpzTvhxf7/a7Ual4jgFZVsiMrz5NYHEFx+AUsuBu1p6XauaXclrrWGk+wZacBSZwtYy6q1BSXN+p5pZm15cJsRCHr712TL0mEj0ekDuerkAAuLvIg7KpO/FLCKosM/Q3vSz1erHOPhlZUVRrDtPfelrPxiL+svRD+2dAfiLP7Jq8/ae+9LWfjEX9ZeiH9s6A/EWf2TV832zzn66X+kOlwnux+70pLSn3xdRfJv+Cje0nrS46B2gu+obQGi4Ax01O9wyI3yvDA/HtxnOPgpLSn3xdRfJv+Conbi/c+XL8fov7di2+xPgX/ADNT12YOL+JX6V/qGhdjtvdyd5LLddSjd292kU9wNI5rp6iUyP7tkjnYZMxrRiRoAA9h8lf5uzLuVHC97d9rw5zWkgHxYyceWfEqZ+x8feo1D/vFJ/daZdH1H7Xk/kH9C7ENaZ3cd9jTczWB3PqdvNQ3mrvNDLDUdw+plMr4JoHclr3ekWOHVw4nGG4wvDvhuJrfcDfqPa/TeoqnT1sZcmW6N9NI+Mvkxl0r3MIeQMnDQQOOVWuyV+6qZ/Kun6XLBc3x6a7aprL9Iy3U0GpmVEk1QehjYnMHS8k8dJz5+X8y852e8RluIdmPW+BnfbU2f5dR/rrWu5X65nZ11vZ6mDcS5akp6yN0xhrJJHRyNYQHRvZI9+M54c0j/ouzDrPSAODqmyfn0f8A7LkDt76hsd81Rpyls12o7jLS0cpnbSzCXuy5w6QenOCfYPNWdoea7zusnbHqL/U6U0huZpq+X210NfAyGqgpbhLCyMyM643ENcB1Zy3yW6Oy/rd2utn7TX1U5muVE3wNcXH0nSR8dR5J9IYOT55X5r9Cyat7NMGiqyMQV09hhZD3nHc1LY2ujJ92HhufhkLl3sd7lU23uqr/AGrU0r6G2VVDNUyxyA9UVVTMLnM6cZ6yxrxjzzGBjJV5SRvC09uDcq7jXdBovTF3uNKbbCJawW+qfHJJPLju4vuZBJDcHpP12ro/Q+k7jY9k6XS11vtY26m1OjrblNVOlkjqJGEyPEjjkhrnHp54DRjC4/7N1or92O0i/VV8iMjKapffK4ZLmNk6vuEWfc12MfCJbd+yEXu8UOhrFaKJ8sdDcayQVYYSBN0RlzY3H3E849uFI8SY5Qr52bc09Lu1NNkcHN1dn+8qv7h7dXHTGjblqC19pCe8VNBCZhQsu8gfPj8FhbUE9Xu4Ku+3mw/Z0u+iLPcpbtBc56ikjfPU/TBhL5C0F+Yw4d2QcgsIBbjB5BUbvRsxsLpPbC+32xT07LxTUrjQD6adKXzeTWhnUeok+zCYImF17Ee4mpNa6Vvdq1NXPuNRZZoRBWS/sskcrXYa8j1i0sPPmQRnyytX9uLSU+lNz7FudY4WQvryxssrW46a2DDmFxH14xj/AJTverF9jsY/w2t5el3dmWiaHY4JDZSR88Efzhb17QOh/wBcHam8adhjY6uMYnoC78GojPUzn2ZIwfgSrzgnaz02DcSzXHZ6Hcd8wjt30Ya2fPnGWtJew49ocCCPeF/OK/3a937U9w3Dkp5BVSXVkxq+n0YKh3VJDGXD29MR4HsYfetg01RuvQ7OXHaY6J1IIKq7MqS7wExdHHyZKcYbgh0rWOyDjl4/CC6F0bsRJ9qrWaKuVKyn1HdmG5yF+MwVow6FpIz6gaxhx5jq95U5rGKtq6I3DtF92epdw5qhkVELa6rrHOI+4ujae9aceRaWuGPguTezHZJt2u0jcNwr3Sh8FunddZBI0HE7j00sf/AB1fOIe9Veil3YtG0d72odojUbIbhc4pnubQzExMHMsIw3BD3tjOQcEF/n1Bda9lDb2p2+2qp4LtS+GvVzkNbXxu9aNzgAyM/FrQB88pzSYiIaA3N3A1zuxv8AM2303qWp05am3OS3Qup5HxEuhDjLM8sIc4ju3hrMgHA5Gci+/ax63/j11N/TqP8AXWmtHSw6T7aAm1HPHbIYdT1z5Zah3SxjZ2zmIl3kA7vWcnj0uV3L+rPSH8KbJ+fR/wCapM4cYbhVu5vZx3DthZr6v1PR1UBqjBWyyOZOxjgHxPbI5/SeRh7SD8OOd79qDd2v0jtLZ7ppZxgr9SdApKhwBdTRui7wvweOrHA+K0Z29r9Zb/ryx01julJc5aS2yxztpJRL0Pke0saS3I6jjy8/L3hW3tnWS40Oym3AqKZ7XW3uaarwMiJ/henBPkPSGPmoYzh4tptmtwtx9BW7WtZvNqK3m695KynZUVEha0Pc0ZImaAT0k4AAGcL2bhbD7haO0bc9U0W9Ooa2W1wOqfDyT1DBIG8kB3fEA/MEfBbN7KGrtK02wGmKGp1JaIKqkhkhqIZatjHxPErz0uaTkHBB+IIPkprfzW2jxs5qmJup7Q+Sa3SRRRx1bHvke4Ya1rQSSSfYFcbGd1S7H27V41ro+80Wq5zV11hayQVnT6dRA4OILgOOppYRn25C0xZ9Qbjdobd+rtNFret0vbomSzU8dJLIxkMLXBrfRjcwyPPGSTxz+Wydgi2VtRaddzxQExSUsVIxx4DpS2Q9IPycM+7I96p3YyuFBpvfWrp7/XU1skNLUUrRVSCMGYPGWZPHVwePbjhTwXERltX7WLXn8fOo/wDyP/oXO+5mlbzore2DTt+v8t/rYK2hf4+Vzy+WNz2FmetziCBxjqOML+in6ptN/wAILT+eR/5rhjtD1FPqztYRt01URXbvaq3U8ZpXh7XSMLetoI4OMHPySYKTu79REXpjax7TrS7aWtwPKeIn+kvSGFlboJh820bR/wBtquWqbDa9TWSez3in8RRz462BxaeDkYI5ChNSUkn6sdNdxC4QRGRuQ09LQGjAz7Fwu2dC0078fjbSjy1Ib3Cake78relj0xG5m4uos/VYePiAQvZubomzbhaSn0xf/EeAmkjkf3EhY/LHBzcEeXICsjY42yOkaxoe71nAcn5lfpdHgeE+y6dqZzm1rfytM9MtfW1faWiflEeUYU3aTbfT22NgqrLpvxfhaqrNXJ4mYyO7wsYw4J9mGNVxe0PY5p8iMFfUW4wtVaC2F0NorXQ1lZvpL6TzMT3tSXxnvQev0fIeald1NntCblSQ1GpbU51bC3oZV00roZun6pc31m8+RWwF8ccNJ9wQy58+1A2i/eLv+euVh0N2a9qtJXmC70lnqK2ppniSAVtQ6aONwOQ4MPo5B8jhW28a5ltdk05dZrb3sNzrnQVfdv5poWwzyPlAPrBohyR59PVgEgAzNPdbhcbfcZbcykZNS1b4YzMXOY9jek9Xo88g8Iu6dWm9cdmzbDVuoqq+1tBXUtZWSGWo8JVvjY955LukcAk8kjzPKtFdrO523bCj1fcILcx9bJbg1oe4RQMqpoYi57jzhgmLieMhvsXuvepa606J+nny2mrMlVSwwywvd4fomqI4esuyThvedRx7kGLavbLSO2lsqKHS1A+HxLw+ommldJLKQMDLnc4Hu8lKa+0bp3XWnpbDqe3MrqKQhwBJa5jh5OY4ctcPeFCVGuKmk0xqy6Oht9fJYLfJWNkopi6Gctie/uyT6rh0YPJ4cD8FOX26XYXiGzWOno31bqd1TLLVucImMBDQ0BvJc4n5AAnnyQabl7Ie0ckjnuhvBJPtr3H9KRdkPaON4e2G8gj3V7gtlSa5km05ablTw0dFPWV8tvqW1kxMVLPC+SOZvUMdYbJE9odxng+3C/UWtKt+jqu8iipZX01aaQ1EErpKRzA4A1AcG9RjAPpYHDmuGSB1KG6X0Fo7TuhtOxWDTNuZQ0MZLi0EudI8+b3uPLnHA5Kn1GaYrp7jZoqyonttQZCema3zGWGRufRcCRwSPMc4PGT5qLrtQ1rdfM01Tx0MbG0MdYX1EhDqgGR7ZGx49UxhrXHqHpd4MY6XEVFnRYa6fw9DPUhvX3UTnge/AzhQGhL3XahtLLqaqz1FNNE0s8E9zuiQjJa4njjIQWVFV9I6mq79ca+jNvFMbX/s9c5xJAquD0M+s0MLXF3l6bR5hwGTTF0vtdernR3BltZDb5RC4wdfU9zmNeD6XAGHYQV/dTZjQO5NRHWaktTzXRs6BV00zoZS36ri31h8Ctf/AGoG0P7xd/z1y2zoDUlXqaOar8TaH08UksMkNK9zpYXtkLQH84Bw0kjHuXg05rWsuVzt8D2WuZldU1MBhpZ3GophEZAJHtOQWnu8E8Yc9o5yiq5t72c9r9FXuC9W60T1VdTO66d9ZUOlbC72Oa0+iHD34ytm6kslp1HZamzXyggr7fVM6JoJm9TXBQtZquojtddNTW9k9Yy6fRlJAZehsshLQHOdg9LQCXOwCcNOATgHFUamulrtuoG3ejo5Lhabe+vj8K93dVMYa8gYdyx2WYIyfMEHkgBq+r7I20U9Q+Xw13YHHhvj3uDR7gTkr8wdkTaKKVsggvBweQK94yPdkLaultT1VyvH0dO+1VnVSeJ723TF4i5A6Hg+RPVkHPODx7V90BqWt1JG+oqBbIQIwZaOOV/iqGUnmGZjgPSA8zxyOARyobpPRul7Do7T8Fh03bILdb4MlsUTcZcfNzj5lx9pPKoW5fZ/2019eZbzeLRLBcJsd/NRzuh74/WeBw53AGSM8LaqKo57+1A2h/eLv+euV42u2M2625uP0pYLTI+49PQyqq5nTPjb7Qzq4bn24WzEQyIiICIiAiIgIiIC+OGWke8L6iCvs0tSiCwwuqp3ts1TJURghuJi+GaItfx5YmceMcgfHOXSmm6TTlqqLbRT1D4JqiWZveu6jGH/AIAP1W+QHsAA9im0QVq5aQpqzQ9u0s2vqYY7e6gkgqWhpk66OaKWMkEdJy6FuRjyJxhZbjpyW7WM2u8XWasb4ymqu87mNh+4zxzBhAGC0mMA/AlWBEFYrtGUFRp7U1hjqZ6ah1BDNHJHCGjwxliMcjo+MAn1sEEdWT7Svde7JLW3CC5UNznttbFE6EyxxseHxuIPSWuBHBAIP+amUQV6HSNsit1poWl7ordUOqfuga4zyu6i978jlznPc4kY5JX7tenH2nTEditd2qqWOnkcaSQRxkwRF5cyENLeksY0iNuRnpaOc8qeRBD6TsENgo6qJlRJUTVdU+rqJXNawOkcAD0saA1ow0cAcnJOSSTB6l2/pr1cK2pN3raRtZUw1UrYmRlzZYmNY0se5pc1pa0Atzg5d5dTs3REGGpp2z0MtI9xDZIjGS0Y4IxkKK07Z7jaqVlLNfpq2GKnbDC19NGzo6QAHZaOTgfJTaIK/p3S1JY6/wAZR1VR1zQd3WB2MVUvV1Cd/H7IMuGR5hwB9VuJC2WqKhuFyrY5ZHuuEzZntdjDC1jWYH5GhSCIIDTFgrLGBTi+T1dEwyFlPJBG3p6nl3rAZOMkfpWKxaQobPV0dXRzysmgE7JnBrR4lsshkw/A56XEkHz8/eVZEQV+o0rSTWyto/F1LH1Nd49k7C3vIJgWuaW5GOC0cEHIyDkFYpNJNqrZe6e43Wqqqq8UbqOaq6GMdFEWuaAxoGBjrccnOT5+QCsqIIi1WCktl1nr6Jxh8RTxwzxMY0Me6PIbJwPWwcfEAe4Ly2jTUlLfmXmuu9RcaqKmdTRPkhjjIY5wceosaOo+iPPy545KsKICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiIP/9k=" class="logo-img" alt="Novawood">
+  <div class="divl"></div>
+  <div class="topbar-title" id="sync-lbl">Bağlanıyor...</div>
+  <span class="ubadge" id="user-badge">—</span>
+  <button class="btn bs" onclick="syncAll()">⟳</button>
+  <button class="btn bs" onclick="doLogout()">Çıkış</button>
+</div>
+<div class="nav">
+  <button class="nb on" onclick="showTab('dashboard')">📊 Dashboard</button>
+  <button class="nb" onclick="showTab('stok')">📦 Stok</button>
+  <button class="nb" onclick="showTab('depolar')">🏭 Depolar</button>
+  <button class="nb" onclick="showTab('talepler')">📋 Talepler <span id="pend-n" style="background:var(--rdbg);color:var(--red);border-radius:10px;padding:1px 5px;font-size:10px;margin-left:2px"></span></button>
+  <button class="nb" onclick="showTab('qr')">📱 QR Kodlar</button>
+  <button class="nb" onclick="showTab('talep-new')">➕ Talep</button>
+  <button class="nb" onclick="showTab('rapor')">📈 Raporlar</button>
+  <button class="nb" onclick="showTab('ayarlar')">⚙️ Ayarlar</button>
+</div>
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="page on">
+  <div class="metrics">
+    <div class="metric"><div class="mval" id="d-dep">—</div><div class="mlbl">Depo</div></div>
+    <div class="metric"><div class="mval" id="d-kal">—</div><div class="mlbl">Stok Kalemi</div></div>
+    <div class="metric"><div class="mval" id="d-bek" style="color:#EF9F27">—</div><div class="mlbl">Bekleyen Talep</div></div>
+    <div class="metric"><div class="mval" id="d-kri" style="color:#E24B4A">—</div><div class="mlbl">Kritik Stok</div></div>
+  </div>
+  <div id="d-warn"></div>
+  <div class="card"><div class="ctitle">Depo Özeti</div><div class="tw"><table><thead><tr><th>Depo</th><th>Kalem</th><th>Kritik</th><th></th></tr></thead><tbody id="d-dtbl"></tbody></table></div></div>
+  <div class="card"><div class="ctitle">Son Talepler</div><div class="tw"><table><thead><tr><th>No</th><th>Kişi</th><th>Ürün</th><th>Miktar</th><th>Durum</th></tr></thead><tbody id="d-ttbl"></tbody></table></div></div>
+</div>
+
+<!-- STOK -->
+<div id="tab-stok" class="page">
+  <div style="display:flex;gap:7px;margin-bottom:1rem;flex-wrap:wrap;align-items:center">
+    <input type="text" id="sq" placeholder="Ürün ara..." oninput="renderStok()" style="max-width:200px">
+    <select id="sdf" onchange="renderStok()" style="max-width:180px"><option value="">Tüm Depolar</option></select>
+    <select id="sstat" onchange="renderStok()" style="max-width:140px">
+      <option value="">Tüm Durumlar</option><option value="kritik">Kritik</option>
+      <option value="normal">Normal</option><option value="tukendi">Tükendi</option>
+    </select>
+    <button class="btn bp bs" onclick="openM('m-stok-ekle')">+ Ürün Ekle</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden"><div class="tw"><table>
+    <thead><tr><th>Ürün</th><th>Depo</th><th>Raf</th><th>Stok</th><th>Min</th><th>Birim</th><th>Durum</th><th>Dosya</th><th></th></tr></thead>
+    <tbody id="stbl"></tbody>
+  </table></div></div>
+</div>
+
+<!-- DEPOLAR -->
+<div id="tab-depolar" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <div style="font-size:15px;font-weight:600">Depo Tanımları</div>
+    <button class="btn bp bs" onclick="openM('m-depo-ekle')">+ Yeni Depo</button>
+  </div>
+  <div id="depo-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px"></div>
+</div>
+
+<!-- TALEPLER -->
+<div id="tab-talepler" class="page">
+  <div style="display:flex;gap:5px;margin-bottom:1rem;flex-wrap:wrap">
+    <button class="btn bs" onclick="fTalep('',this)" id="tf-hepsi">Hepsi</button>
+    <button class="btn bs" onclick="fTalep('bekliyor',this)">Bekliyor</button>
+    <button class="btn bs" onclick="fTalep('onaylandi',this)">Onaylandı</button>
+    <button class="btn bs" onclick="fTalep('reddedildi',this)">Reddedildi</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden"><div class="tw"><table>
+    <thead><tr><th>No</th><th>Bölüm</th><th>Ad Soyad</th><th>Depo</th><th>Ürün</th><th>Miktar</th><th>Gerekçe</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr></thead>
+    <tbody id="ttbl"></tbody>
+  </table></div></div>
+</div>
+
+<!-- QR KODLAR -->
+<div id="tab-qr" class="page">
+  <div class="al al-i" style="margin-bottom:1rem">
+    📱 QR kodları yazdırın ve raflara yapıştırın. Telefon kamerasıyla taratınca doğrudan talep formu açılır.<br>
+    <strong>⚠️ Önemli:</strong> Önce bu sayfanın URL'sini aşağıdaki "Uygulama URL" alanına yapıştırın.
+  </div>
+  <div class="card" style="margin-bottom:1rem">
+    <div class="ctitle">⚙️ QR Yönlendirme URL'si</div>
+    <div class="g2" style="align-items:flex-end">
+      <div class="fr" style="margin:0">
+        <label>Bu uygulamanın URL'si (dosya yolu veya web adresi)</label>
+        <input id="qr-base-url" placeholder="örn: https://sizin-site.com/depo_erp_v3.html" oninput="renderQR()">
+      </div>
+      <button class="btn bp bs" onclick="renderQR()">QR'ları Güncelle</button>
+    </div>
+    <div style="font-size:11px;color:var(--tx2);margin-top:6px">💡 Dosyayı bilgisayardan açıyorsanız: file:// ile başlayan tam yolu kopyalayın ve buraya yapıştırın.</div>
+  </div>
+  <div class="qrgrid" id="qrgrid"></div>
+</div>
+
+<!-- YENİ TALEP -->
+<div id="tab-talep-new" class="page">
+  <div class="steps">
+    <div class="step cur" id="s1">1. Depo & Ürün</div>
+    <div class="step" id="s2">2. Bilgiler</div>
+    <div class="step" id="s3">3. Gönder</div>
+  </div>
+  <div id="nt1">
+    <div class="card">
+      <div class="ctitle">Depo Seçin</div>
+      <div class="chips" id="ntchips"></div>
+      <div class="fr"><label>Ürün</label><select id="nturun" onchange="urunSec()"><option value="">— Depo seçin —</option></select></div>
+      <div id="ntstok"></div>
+      <button class="btn bp" style="width:100%;justify-content:center;margin-top:8px" onclick="nt2()">Devam →</button>
+    </div>
+  </div>
+  <div id="nt2" style="display:none">
+    <div class="card">
+      <div class="ctitle">Talep Bilgileri</div>
+      <div class="g2">
+        <div class="fr"><label>Bölüm *</label><input id="ntbol" placeholder="Mekanik Bakım"></div>
+        <div class="fr"><label>Ad Soyad *</label><input id="ntad"></div>
+      </div>
+      <div class="g2">
+        <div class="fr"><label>Miktar *</label><input type="number" id="ntmik" min="1" value="1"></div>
+        <div class="fr"><label>Birim</label><select id="ntbir"><option>Adet</option><option>Kg</option><option>Metre</option><option>Litre</option><option>Paket</option><option>Kutu</option><option>Rulo</option><option>Takım</option><option>M²</option></select></div>
+      </div>
+      <div class="fr"><label>Gerekçe *</label><textarea id="ntger" rows="3" placeholder="Hangi makine/iş için, neden ihtiyaç duyuyorsunuz?"></textarea></div>
+      <div style="display:flex;gap:7px;margin-top:8px">
+        <button class="btn" onclick="setStep(1)">← Geri</button>
+        <button class="btn bp" style="flex:1;justify-content:center" onclick="nt3()">Önizle →</button>
+      </div>
+    </div>
+  </div>
+  <div id="nt3" style="display:none">
+    <div class="card">
+      <div class="ctitle">Talep Özeti</div>
+      <div id="ntozet"></div>
+      <div style="display:flex;gap:7px;margin-top:1rem">
+        <button class="btn" onclick="setStep(2)">← Geri</button>
+        <button class="btn bp" style="flex:1;justify-content:center" id="ntsend" onclick="ntGonder()">✉ Talebi Gönder</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RAPORLAR -->
+<div id="tab-rapor" class="page">
+  <div id="print-header">
+    <img src="data:image/png;base64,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" style="height:40px;margin-bottom:8px" alt="Novawood">
+    <h2 style="font-size:16px">Novawood Depo ERP — Stok Raporu</h2>
+    <p id="print-date" style="font-size:12px;color:#666"></p>
+  </div>
+
+  <div class="rapor-grid">
+    <div class="rapor-card">
+      <h3>📦 Tam Stok Raporu</h3>
+      <p>Tüm depolardaki stokları, raf bilgilerini, mevcut stok ve minimum stok değerlerini içerir.</p>
+      <div class="rapor-btns">
+        <button class="btn bexcel bs" onclick="excelStok()">⬇ Excel İndir</button>
+        <button class="btn bpdf bs" onclick="pdfStok()">🖨 PDF Yazdır</button>
+      </div>
+    </div>
+    <div class="rapor-card">
+      <h3>⚠️ Kritik Stok Raporu</h3>
+      <p>Minimum stok seviyesinin altına düşmüş veya tamamen tükenmiş kalemlerin listesi.</p>
+      <div class="rapor-btns">
+        <button class="btn bexcel bs" onclick="excelKritik()">⬇ Excel İndir</button>
+        <button class="btn bpdf bs" onclick="pdfKritik()">🖨 PDF Yazdır</button>
+      </div>
+    </div>
+    <div class="rapor-card">
+      <h3>🏭 Depo Bazlı Rapor</h3>
+      <p>Her deponun ayrı sayfada listelendiği, depo bazında stok özet raporu.</p>
+      <div class="rapor-btns">
+        <button class="btn bexcel bs" onclick="excelDepo()">⬇ Excel İndir</button>
+        <button class="btn bpdf bs" onclick="pdfDepo()">🖨 PDF Yazdır</button>
+      </div>
+    </div>
+    <div class="rapor-card">
+      <h3>📋 Talep Geçmişi</h3>
+      <p>Tüm malzeme taleplerinin listesi — onaylanan, reddedilen ve bekleyen talepler.</p>
+      <div class="rapor-btns">
+        <button class="btn bexcel bs" onclick="excelTalepler()">⬇ Excel İndir</button>
+        <button class="btn bpdf bs" onclick="pdfTalepler()">🖨 PDF Yazdır</button>
+      </div>
+    </div>
+    <div class="rapor-card">
+      <h3>📊 Özet Yönetim Raporu</h3>
+      <p>Depo sayısı, toplam kalem, kritik stoklar ve talep istatistiklerini içeren yönetim özeti.</p>
+      <div class="rapor-btns">
+        <button class="btn bexcel bs" onclick="excelOzet()">⬇ Excel İndir</button>
+        <button class="btn bpdf bs" onclick="pdfOzet()">🖨 PDF Yazdır</button>
+      </div>
+    </div>
+    <div class="rapor-card">
+      <h3>🔍 Özel Rapor</h3>
+      <p>Belirli bir depo veya tarih aralığı seçerek özelleştirilmiş rapor oluşturun.</p>
+      <div class="fr" style="margin-bottom:7px"><label>Depo Filtresi</label><select id="rep-depo"><option value="">Tüm Depolar</option></select></div>
+      <div class="rapor-btns">
+        <button class="btn bexcel bs" onclick="excelOzel()">⬇ Excel</button>
+        <button class="btn bpdf bs" onclick="pdfOzel()">🖨 PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Önizleme tablosu -->
+  <div class="card" id="rapor-preview" style="display:none">
+    <div class="ctitle" id="rapor-preview-title">Rapor Önizleme</div>
+    <div class="tw" id="rapor-preview-body"></div>
+  </div>
+</div>
+
+<!-- AYARLAR -->
+<div id="tab-ayarlar" class="page">
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="card">
+        <div class="ctitle">🔌 Google Sheets Bağlantısı</div>
+        <div style="margin-bottom:8px;font-size:12px"><span class="dot" id="cdot"></span><span id="ctxt">Test edilmedi</span></div>
+        <div class="fr"><label>Web App URL</label><input id="cfg-url" placeholder="https://script.google.com/..."></div>
+        <div class="fr"><label>Güvenlik Anahtarı</label><input id="cfg-sec" type="password"></div>
+        <div style="display:flex;gap:7px;margin-top:4px">
+          <button class="btn bp bs" onclick="cfgKaydet()">Kaydet</button>
+          <button class="btn bs" onclick="testBag()">Test Et</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle">📊 Sistem</div>
+        <table style="font-size:12px"><tbody>
+          <tr><td style="color:var(--tx2);padding:5px 0;width:110px">Depo Şefi</td><td><strong>Resul Kalkan</strong></td></tr>
+          <tr><td style="color:var(--tx2);padding:5px 0">Onay Yetkisi</td><td><span class="role-sorumlu">Depo Şefi + Admin</span></td></tr>
+          <tr><td style="color:var(--tx2);padding:5px 0">Son Sync</td><td id="last-sync">—</td></tr>
+          <tr><td style="color:var(--tx2);padding:5px 0">Versiyon</td><td>3.0</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctitle">👥 Kullanıcı Yönetimi</div>
+        <div id="user-list" style="margin-bottom:10px"></div>
+        <button class="btn bp bs" onclick="openM('m-user-ekle')">+ Kullanıcı Ekle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+<div class="ov" id="m-stok-ekle">
+  <div class="modal">
+    <div class="mh"><h3>Ürün Ekle</h3><button class="btn bs" onclick="closeM('m-stok-ekle')">✕</button></div>
+    <div class="fr"><label>Ürün Adı *</label><input id="se-ad" placeholder="M10 Somun"></div>
+    <div class="g2">
+      <div class="fr"><label>Depo *</label><select id="se-dep"></select></div>
+      <div class="fr"><label>Raf No *</label><input id="se-raf" placeholder="A-1"></div>
+    </div>
+    <div class="g3">
+      <div class="fr"><label>Stok</label><input type="number" id="se-stok" value="0" min="0"></div>
+      <div class="fr"><label>Min. Stok</label><input type="number" id="se-min" value="5" min="0"></div>
+      <div class="fr"><label>Birim</label><select id="se-bir"><option>Adet</option><option>Kg</option><option>Metre</option><option>Litre</option><option>Paket</option><option>Kutu</option></select></div>
+    </div>
+    <button class="btn bp" style="width:100%" onclick="stokEkle()">Kaydet</button>
+  </div>
+</div>
+
+<div class="ov" id="m-depo-ekle">
+  <div class="modal">
+    <div class="mh"><h3>Yeni Depo Tanımla</h3><button class="btn bs" onclick="closeM('m-depo-ekle')">✕</button></div>
+    <div class="fr"><label>Depo Adı *</label><input id="de-ad" placeholder="423 MAKİNESİ"></div>
+    <div class="fr"><label>Sorumlu</label><input id="de-sor" placeholder="Ad Soyad"></div>
+    <div class="fr"><label>E-posta</label><input id="de-email" type="email" placeholder="sorumlu@novawood.com"></div>
+    <div class="fr"><label>Açıklama</label><input id="de-ac" placeholder="Kısa açıklama"></div>
+    <button class="btn bp" style="width:100%;margin-top:4px" onclick="depoEkle()">Oluştur</button>
+  </div>
+</div>
+
+<div class="ov" id="m-user-ekle">
+  <div class="modal">
+    <div class="mh"><h3>Kullanıcı Ekle</h3><button class="btn bs" onclick="closeM('m-user-ekle')">✕</button></div>
+    <div class="g2">
+      <div class="fr"><label>Ad Soyad *</label><input id="u-ad"></div>
+      <div class="fr"><label>Kullanıcı Adı *</label><input id="u-usr" placeholder="ali.veli"></div>
+    </div>
+    <div class="g2">
+      <div class="fr"><label>Şifre *</label><input id="u-sifre" type="password"></div>
+      <div class="fr"><label>Rol</label>
+        <select id="u-rol">
+          <option value="user">Kullanıcı (sadece talep)</option>
+          <option value="sorumlu">Depo Şefi (onay yetkisi)</option>
+          <option value="admin">Admin (tam yetki)</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr"><label>Bölüm</label><input id="u-bol" placeholder="Mekanik Bakım"></div>
+    <button class="btn bp" style="width:100%;margin-top:4px" onclick="userEkle()">Kaydet</button>
+  </div>
+</div>
+
+<div class="ov" id="m-dosya">
+  <div class="modal">
+    <div class="mh"><h3 id="m-dosya-title">Dosyalar</h3><button class="btn bs" onclick="closeM('m-dosya')">✕</button></div>
+    <div id="m-dosya-list" class="file-list" style="margin-bottom:12px"></div>
+    <div class="fr"><label>Fotoğraf / Belge Ekle (çoklu seçim mümkün)</label>
+      <input type="file" id="dosya-input" accept="image/*,application/pdf" multiple onchange="dosyaEkle()">
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="m-img">
+  <div style="position:relative;max-width:92vw;max-height:92vh;text-align:center">
+    <button class="btn bs" style="position:absolute;top:-30px;right:0;background:#fff" onclick="closeM('m-img')">✕ Kapat</button>
+    <img id="m-img-src" style="max-width:90vw;max-height:85vh;border-radius:var(--rl);object-fit:contain" src="" alt="">
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbyteTLTazvowYu8hbsjRwAlJ22mMxNXJvZJ8t8DWjH6RcXYN_1YharuB_1y4dlgjvxCyA/exec';
+const API_SEC='depo11062026';
+
+// USERS
+let users=JSON.parse(localStorage.getItem('erp_users')||'null')||[
+  {username:'admin',password:'admin123',ad:'Admin',rol:'admin',bolum:'Yönetim'},
+  {username:'resul.kalkan',password:'resul123',ad:'Resul Kalkan',rol:'sorumlu',bolum:'Depo'},
+  {username:'kullanici',password:'12345',ad:'Standart Kullanıcı',rol:'user',bolum:'Üretim'}
+];
+function saveUsers(){localStorage.setItem('erp_users',JSON.stringify(users));}
+let currentUser=null;
+
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  const found=users.find(x=>x.username===u&&x.password===p);
+  if(!found){document.getElementById('l-err').style.display='block';return;}
+  currentUser=found;
+  document.getElementById('l-err').style.display='none';
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  document.getElementById('user-badge').textContent=found.ad+' · '+rolAd(found.rol);
+  document.getElementById('cfg-url').value=API_URL;
+  document.getElementById('cfg-sec').value=API_SEC;
+  renderUserList();
+  syncAll();
+  // QR URL'yi otomatik doldur
+  if(!localStorage.getItem('qr_base_url')){
+    const guess=window.location.href.split('?')[0];
+    document.getElementById('qr-base-url').value=guess;
+    localStorage.setItem('qr_base_url',guess);
+  } else {
+    document.getElementById('qr-base-url').value=localStorage.getItem('qr_base_url');
+  }
+  checkQRParam();
+}
+function doLogout(){currentUser=null;document.getElementById('app-screen').style.display='none';document.getElementById('login-screen').style.display='flex';document.getElementById('l-pass').value='';}
+function rolAd(r){return r==='admin'?'Admin':r==='sorumlu'?'Depo Şefi':'Kullanıcı';}
+document.getElementById('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// QR PARAM — QR okunduğunda otomatik talep formuna git
+function checkQRParam(){
+  const params=new URLSearchParams(window.location.search);
+  if(params.get('talep')){
+    const depoId=params.get('depo');
+    const depoAd=params.get('depoAd');
+    if(depoId){
+      showTab('talep-new');
+      setTimeout(()=>{
+        const chip=document.querySelector(`.chip[data-id="${depoId}"]`);
+        if(chip){chip.click();}
+        else{
+          ntDepo=depoId;
+          renderNTChips();
+          setTimeout(()=>{const c=document.querySelector(`.chip[data-id="${depoId}"]`);if(c)c.click();},300);
+        }
+        toast('QR okundu: '+( depoAd||depoId)+' deposu seçildi');
+      },500);
+    }
+  }
+}
+
+// DATA
+let depolar=[],stoklar=[],talepler=[],tFil='',ntDepo='',ntUrun=null,dosyaTarget=null;
+
+async function api(p){try{const r=await fetch(API_URL+'?'+new URLSearchParams(p));return r.json();}catch(e){return null;}}
+async function apiPost(b){try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...b,secret:API_SEC})});return r.json();}catch(e){return null;}}
+
+async function syncAll(){
+  document.getElementById('sync-lbl').textContent='Güncelleniyor...';
+  try{
+    const[d,s,t]=await Promise.all([api({action:'getDepolar'}),api({action:'getStoklar'}),api({action:'getTalepler'})]);
+    if(d&&!d.error)depolar=d;
+    if(s&&!s.error)stoklar=s;
+    if(t&&!t.error)talepler=t;
+    const now=new Date().toLocaleTimeString('tr-TR');
+    document.getElementById('sync-lbl').textContent='Son güncelleme: '+now;
+    document.getElementById('last-sync').textContent=now;
+    setConn('g','Bağlı — Google Sheets ✓');
+  }catch(e){setConn('r','Bağlantı hatası');document.getElementById('sync-lbl').textContent='Bağlantı hatası';if(!depolar.length)loadDemo();}
+  refreshAll();
+}
+
+function loadDemo(){
+  depolar=[{id:"923",ad:"923 MAKİNESİ",aciklama:"923 hattı"},{id:"723",ad:"723 MAKİNESİ",aciklama:"723 hattı"},{id:"623",ad:"623 MAKİNESİ",aciklama:"623 hattı"},{id:"523",ad:"523 MAKİNESİ",aciklama:"523 hattı"},{id:"625",ad:"625 MAKİNESİ",aciklama:"625 hattı"},{id:"OPT",ad:"OPTİCUT MAKİNESİ",aciklama:"Opticut"},{id:"BAS",ad:"BAŞ AÇMA MAKİNESİ",aciklama:"Baş açma"},{id:"ELK",ad:"ELEKTRİK BAKIM",aciklama:"Elektrik"},{id:"MEK",ad:"MEKANİK BAKIM",aciklama:"Mekanik"}];
+  stoklar=[{id:"STK001",ad:"M10 Somun",depo_id:"923",raf:"A-1",stok:45,min_stok:10,birim:"Adet"},{id:"STK002",ad:"Rulman 6205",depo_id:"923",raf:"B-2",stok:3,min_stok:5,birim:"Adet"},{id:"STK003",ad:"V-Kayış A42",depo_id:"723",raf:"A-3",stok:8,min_stok:4,birim:"Adet"},{id:"STK004",ad:"Hidrolik Yağ 46",depo_id:"MEK",raf:"C-1",stok:2,min_stok:10,birim:"Litre"},{id:"STK005",ad:"Sigorta 16A",depo_id:"ELK",raf:"D-1",stok:30,min_stok:10,birim:"Adet"},{id:"STK006",ad:"Kablo NYM 3x2.5",depo_id:"ELK",raf:"D-2",stok:1,min_stok:20,birim:"Metre"}];
+  talepler=[{id:"TLK-001",bolum:"Mekanik",adsoyad:"Ahmet Yılmaz",depo_id:"923",urun_adi:"Rulman 6205",miktar:2,birim:"Adet",gerekce:"Motor rulman değişimi",durum:"bekliyor",olusturma_tarihi:"11.06.2026 09:15"},{id:"TLK-002",bolum:"Elektrik",adsoyad:"Mehmet Demir",depo_id:"ELK",urun_adi:"Kablo NYM 3x2.5",miktar:50,birim:"Metre",gerekce:"Pano revizyonu",durum:"onaylandi",olusturma_tarihi:"10.06.2026 14:00"}];
+}
+
+function refreshAll(){
+  renderDash();renderStok();renderDepoCards();renderTalepler();renderQR();renderNTChips();fillSelects();
+  document.getElementById('pend-n').textContent=talepler.filter(t=>t.durum==='bekliyor').length||'';
+  // rapor depo filtresi
+  const rd=document.getElementById('rep-depo');
+  if(rd)rd.innerHTML='<option value="">Tüm Depolar</option>'+depolar.map(d=>`<option value="${d.id}">${d.ad}</option>`).join('');
+}
+
+function dAd(id){return depolar.find(d=>d.id===id)?.ad||id;}
+function sDur(s,m){s=Number(s);m=Number(m);if(s===0)return'<span class="b b-out">Tükendi</span>';if(s<m)return'<span class="b b-low">Kritik</span>';return'<span class="b b-ok">Normal</span>';}
+function tDur(d){if(d==='bekliyor')return'<span class="b b-pend">Bekliyor</span>';if(d==='onaylandi')return'<span class="b b-appr">Onaylandı</span>';if(d==='reddedildi')return'<span class="b b-rej">Reddedildi</span>';return d;}
+
+function renderDash(){
+  const kr=stoklar.filter(s=>Number(s.stok)<Number(s.min_stok)).length;
+  const bk=talepler.filter(t=>t.durum==='bekliyor').length;
+  document.getElementById('d-dep').textContent=depolar.length;
+  document.getElementById('d-kal').textContent=stoklar.length;
+  document.getElementById('d-bek').textContent=bk;
+  document.getElementById('d-kri').textContent=kr;
+  document.getElementById('d-warn').innerHTML=kr>0?`<div class="al al-w">⚠️ <strong>${kr} kalem</strong> kritik stok seviyesinin altında!</div>`:'';
+  document.getElementById('d-dtbl').innerHTML=depolar.map(d=>{const kl=stoklar.filter(s=>s.depo_id===d.id).length,kr=stoklar.filter(s=>s.depo_id===d.id&&Number(s.stok)<Number(s.min_stok)).length;return`<tr><td><strong>${d.ad}</strong></td><td>${kl}</td><td>${kr>0?`<span class="b b-out">${kr}</span>`:'<span class="b b-ok">✓</span>'}</td><td><button class="btn bs" onclick="showTab('stok');document.getElementById('sdf').value='${d.id}';renderStok()">Görüntüle</button></td></tr>`;}).join('');
+  document.getElementById('d-ttbl').innerHTML=talepler.slice(0,5).map(t=>`<tr><td style="font-family:monospace;font-size:10px">${t.id}</td><td>${t.adsoyad}</td><td>${t.urun_adi}</td><td>${t.miktar} ${t.birim}</td><td>${tDur(t.durum)}</td></tr>`).join('');
+}
+
+function getDosyalar(type,id){return JSON.parse(localStorage.getItem('files_'+type+'_'+id)||'[]');}
+function saveDosyalar(type,id,files){localStorage.setItem('files_'+type+'_'+id,JSON.stringify(files));}
+
+function renderStok(){
+  const q=(document.getElementById('sq').value||'').toLowerCase();
+  const df=document.getElementById('sdf').value;
+  const ss=document.getElementById('sstat').value;
+  let fil=stoklar.filter(s=>{
+    const qm=!q||s.ad.toLowerCase().includes(q),dm=!df||s.depo_id===df;
+    const sm=!ss||(ss==='kritik'&&Number(s.stok)<Number(s.min_stok)&&Number(s.stok)>0)||(ss==='normal'&&Number(s.stok)>=Number(s.min_stok))||(ss==='tukendi'&&Number(s.stok)===0);
+    return qm&&dm&&sm;
+  });
+  const t=document.getElementById('stbl');
+  if(!fil.length){t.innerHTML='<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--tx2)">Kayıt bulunamadı</td></tr>';return;}
+  const canEdit=currentUser&&(currentUser.rol==='admin'||currentUser.rol==='sorumlu');
+  t.innerHTML=fil.map(s=>{
+    const files=getDosyalar('stok',s.id);
+    return`<tr>
+      <td><strong>${s.ad}</strong></td>
+      <td style="font-size:11px;color:var(--tx2)">${dAd(s.depo_id)}</td>
+      <td><span class="stag">${s.raf}</span></td>
+      <td><strong>${s.stok}</strong></td>
+      <td style="color:var(--tx2)">${s.min_stok}</td>
+      <td style="color:var(--tx2)">${s.birim}</td>
+      <td>${sDur(s.stok,s.min_stok)}</td>
+      <td><button class="btn bs" onclick="openDosya('stok','${s.id}','${s.ad}')">📎 ${files.length>0?files.length+' dosya':'Ekle'}</button></td>
+      <td>${canEdit?`<button class="btn bs br" onclick="stokSil('${s.id}')">🗑</button>`:'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDepoCards(){
+  document.getElementById('depo-grid').innerHTML=depolar.map(d=>{
+    const kl=stoklar.filter(s=>s.depo_id===d.id).length,kr=stoklar.filter(s=>s.depo_id===d.id&&Number(s.stok)<Number(s.min_stok)).length;
+    const files=getDosyalar('depo',d.id);
+    const canEdit=currentUser&&(currentUser.rol==='admin'||currentUser.rol==='sorumlu');
+    return`<div style="background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:1rem">
+      <div style="font-size:13px;font-weight:600;margin-bottom:3px">${d.ad}</div>
+      <div style="font-size:11px;color:var(--tx2);margin-bottom:8px">${d.aciklama||''}</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px">
+        <span>${kl} kalem</span>
+        ${kr>0?`<span class="b b-out">${kr} kritik</span>`:'<span class="b b-ok">Normal</span>'}
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn bs" onclick="showTab('stok');document.getElementById('sdf').value='${d.id}';renderStok()">📦 Stok</button>
+        <button class="btn bs b-bl" style="background:var(--blbg);color:var(--bltx);border-color:#B5D4F4" onclick="openDosya('depo','${d.id}','${d.ad}')">📎 ${files.length>0?files.length+' dosya':'Dosya'}</button>
+        ${canEdit?`<button class="btn bs br" onclick="depoSil('${d.id}')">🗑</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTalepler(){
+  const fil=tFil?talepler.filter(t=>t.durum===tFil):talepler;
+  const canA=currentUser&&(currentUser.rol==='admin'||currentUser.rol==='sorumlu');
+  document.getElementById('ttbl').innerHTML=fil.length?fil.map(x=>`<tr>
+    <td style="font-family:monospace;font-size:10px">${x.id}</td>
+    <td style="font-size:11px">${x.bolum}</td>
+    <td style="font-size:11px">${x.adsoyad}</td>
+    <td style="font-size:10px;color:var(--tx2)">${dAd(x.depo_id)}</td>
+    <td><strong style="font-size:12px">${x.urun_adi}</strong></td>
+    <td style="font-size:11px;white-space:nowrap">${x.miktar} ${x.birim}</td>
+    <td style="font-size:10px;color:var(--tx2);max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${x.gerekce}">${x.gerekce}</td>
+    <td style="font-size:10px;color:var(--tx2);white-space:nowrap">${x.olusturma_tarihi||''}</td>
+    <td>${tDur(x.durum)}</td>
+    <td>${x.durum==='bekliyor'&&canA?`<div style="display:flex;gap:4px"><button class="btn bs bg" onclick="talepOnay('${x.id}','onaylandi')">✓</button><button class="btn bs br" onclick="talepOnay('${x.id}','reddedildi')">✕</button></div>`:'<span style="font-size:10px;color:var(--tx2)">'+(x.durum==='bekliyor'?'Onay bekleniyor':'İşlendi')+'</span>'}</td>
+  </tr>`).join(''):'<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--tx2)">Kayıt yok</td></tr>';
+}
+
+function renderQR(){
+  const savedUrl=document.getElementById('qr-base-url').value.trim();
+  const base=savedUrl||window.location.href.split('?')[0];
+  document.getElementById('qrgrid').innerHTML=depolar.map(d=>{
+    const talep_url=base+'?talep=1&depo='+encodeURIComponent(d.id)+'&depoAd='+encodeURIComponent(d.ad);
+    const qr='https://api.qrserver.com/v1/create-qr-code/?size=130x130&color=000000&bgcolor=ffffff&data='+encodeURIComponent(talep_url)+'&format=png&margin=4';
+    return`<div class="qrc">
+      <h4>${d.ad}</h4>
+      <div class="qrc-img-wrap">
+        <img src="${qr}" alt="QR ${d.id}" loading="lazy" width="130" height="130"
+          onerror="this.parentElement.innerHTML='<div style=font-size:11px;color:var(--tx2);padding:8px>QR yüklenemedi<br>İnternet bağlantısı gerekli</div>'">
+      </div>
+      <div style="font-size:10px;color:var(--tx2);margin-bottom:6px;word-break:break-all">${d.id}</div>
+      <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap">
+        <a href="${qr}" download="QR_${d.id}.png" class="btn bs" style="text-decoration:none">⬇ PNG</a>
+        <button class="btn bs" onclick="printQR('${d.id}','${d.ad}','${qr}')">🖨</button>
+      </div>
+    </div>`;
+  }).join('');
+  if(savedUrl) localStorage.setItem('qr_base_url', savedUrl);
+}
+
+function printQR(id, ad, qrSrc){
+  const w=window.open('','_blank','width=400,height=500');
+  w.document.write(`<!DOCTYPE html><html><head><title>QR - ${ad}</title>
+  <style>body{font-family:sans-serif;text-align:center;padding:20px} h2{font-size:14px;margin-bottom:10px} img{width:200px;height:200px} p{font-size:11px;color:#666;margin-top:8px}</style>
+  </head><body>
+  <img src="data:image/png;base64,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" style="height:30px;margin-bottom:10px"><br>
+  <h2>${ad}</h2>
+  <img src="${qrSrc}" alt="QR">
+  <p>Novawood Depo ERP — ${id}</p>
+  <p>Bu QR kodu okutunca talep formu açılır</p>
+  <script>window.onload=function(){window.print();}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+function renderNTChips(){
+  document.getElementById('ntchips').innerHTML=depolar.map(d=>
+    `<span class="chip${ntDepo===d.id?' sel':''}" data-id="${d.id}" onclick="ntDepoSec('${d.id}',this)">${d.ad}</span>`
+  ).join('');
+}
+
+function fillSelects(){
+  const opts=depolar.map(d=>`<option value="${d.id}">${d.ad}</option>`).join('');
+  ['sdf','se-dep'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const v=el.value;el.innerHTML=(id==='sdf'?'<option value="">Tüm Depolar</option>':'')+opts;el.value=v;});
+}
+
+function renderUserList(){
+  document.getElementById('user-list').innerHTML=users.map((u,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:.5px solid var(--bd)">
+      <div><div style="font-size:12px;font-weight:500">${u.ad}</div><div style="font-size:11px;color:var(--tx2)">${u.username} · ${u.bolum||'—'}</div></div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="role-${u.rol}">${rolAd(u.rol)}</span>
+        ${currentUser?.rol==='admin'&&u.username!=='admin'?`<button class="btn bs br" onclick="userSil(${i})">🗑</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// DOSYA
+function openDosya(type,id,name){
+  dosyaTarget={type,id};
+  document.getElementById('m-dosya-title').textContent=name+' — Dosyalar';
+  const files=getDosyalar(type,id);
+  document.getElementById('m-dosya-list').innerHTML=files.length?files.map((f,i)=>`
+    <div class="file-item">
+      ${f.type&&f.type.startsWith('image/')?`<img class="file-thumb" src="${f.data}" onclick="bigImg('${f.data}')">`:`<span style="font-size:18px">📄</span>`}
+      <span style="max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px">${f.name}</span>
+      <button class="btn bs br" onclick="dosyaSil(${i})">✕</button>
+    </div>`).join(''):'<div style="font-size:12px;color:var(--tx2)">Henüz dosya eklenmedi</div>';
+  document.getElementById('dosya-input').value='';
+  openM('m-dosya');
+}
+function dosyaEkle(){
+  const input=document.getElementById('dosya-input');
+  if(!dosyaTarget)return;
+  Array.from(input.files).forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const files=getDosyalar(dosyaTarget.type,dosyaTarget.id);
+      files.push({name:file.name,type:file.type,data:e.target.result});
+      saveDosyalar(dosyaTarget.type,dosyaTarget.id,files);
+      openDosya(dosyaTarget.type,dosyaTarget.id,document.getElementById('m-dosya-title').textContent.replace(' — Dosyalar',''));
+      refreshAll();toast('Eklendi: '+file.name);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function dosyaSil(idx){const files=getDosyalar(dosyaTarget.type,dosyaTarget.id);files.splice(idx,1);saveDosyalar(dosyaTarget.type,dosyaTarget.id,files);openDosya(dosyaTarget.type,dosyaTarget.id,document.getElementById('m-dosya-title').textContent.replace(' — Dosyalar',''));refreshAll();toast('Silindi');}
+function bigImg(src){document.getElementById('m-img-src').src=src;openM('m-img');}
+
+// TALEP FORMU
+function ntDepoSec(id,el){
+  ntDepo=id;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');
+  const ds=stoklar.filter(s=>s.depo_id===id);
+  const sel=document.getElementById('nturun');
+  sel.innerHTML='<option value="">— Seçin —</option>'+ds.map(s=>`<option value="${s.id}">${s.ad} · ${s.stok} ${s.birim}</option>`).join('');
+  document.getElementById('ntstok').innerHTML='';ntUrun=null;
+}
+function urunSec(){
+  const id=document.getElementById('nturun').value,s=stoklar.find(x=>x.id===id);
+  ntUrun=s||null;
+  const div=document.getElementById('ntstok');
+  if(!s){div.innerHTML='';return;}
+  const empty=Number(s.stok)===0,low=Number(s.stok)<Number(s.min_stok);
+  div.innerHTML=`<div class="al ${empty?'al-e':low?'al-w':'al-ok'}" style="margin-top:7px">${empty?'⚠️ Stok tükendi!':low?`⚠️ Kritik: <strong>${s.stok} ${s.birim}</strong>`:`✓ Mevcut: <strong>${s.stok} ${s.birim}</strong>`}</div>`;
+}
+function nt2(){if(!ntDepo){toast('Depo seçin');return;}if(!ntUrun){toast('Ürün seçin');return;}setStep(2);}
+function nt3(){
+  const b=document.getElementById('ntbol').value.trim(),a=document.getElementById('ntad').value.trim(),g=document.getElementById('ntger').value.trim();
+  if(!b||!a||!g){toast('Tüm alanları doldurun');return;}
+  setStep(3);
+  document.getElementById('ntozet').innerHTML=`<table style="width:100%;font-size:12px">
+    <tr><td style="color:var(--tx2);padding:5px 0;width:110px">Bölüm</td><td><strong>${b}</strong></td></tr>
+    <tr><td style="color:var(--tx2);padding:5px 0">Ad Soyad</td><td>${a}</td></tr>
+    <tr><td style="color:var(--tx2);padding:5px 0">Depo</td><td>${dAd(ntDepo)}</td></tr>
+    <tr><td style="color:var(--tx2);padding:5px 0">Ürün</td><td>${ntUrun.ad}</td></tr>
+    <tr><td style="color:var(--tx2);padding:5px 0">Miktar</td><td>${document.getElementById('ntmik').value} ${document.getElementById('ntbir').value}</td></tr>
+    <tr><td style="color:var(--tx2);padding:5px 0">Gerekçe</td><td>${document.getElementById('ntger').value.trim()}</td></tr>
+  </table>`;
+}
+function setStep(n){for(let i=1;i<=3;i++){document.getElementById('nt'+i).style.display=i===n?'block':'none';document.getElementById('s'+i).className='step '+(i<n?'done':i===n?'cur':'');}}
+async function ntGonder(){
+  const btn=document.getElementById('ntsend');btn.disabled=true;btn.textContent='Gönderiliyor...';
+  const data={bolum:document.getElementById('ntbol').value.trim(),adsoyad:document.getElementById('ntad').value.trim(),depo_id:ntDepo,urun_adi:ntUrun.ad,miktar:Number(document.getElementById('ntmik').value),birim:document.getElementById('ntbir').value,gerekce:document.getElementById('ntger').value.trim()};
+  const r=await apiPost({action:'addTalep',data});
+  if(r?.success)await syncAll();else{const id='TLK-'+String(talepler.length+1).padStart(3,'0');talepler.unshift({...data,id,durum:'bekliyor',olusturma_tarihi:new Date().toLocaleString('tr-TR')});refreshAll();}
+  toast('Talep gönderildi! Resul Kalkan onaylayacak.');
+  btn.disabled=false;btn.textContent='✉ Talebi Gönder';
+  ntDepo='';ntUrun=null;setStep(1);renderNTChips();
+  setTimeout(()=>showTab('talepler'),600);
+}
+
+// API ACTIONS
+async function stokEkle(){
+  const ad=document.getElementById('se-ad').value.trim(),dep=document.getElementById('se-dep').value,raf=document.getElementById('se-raf').value.trim();
+  if(!ad||!dep||!raf){toast('Ad, depo ve raf zorunlu');return;}
+  const data={ad,depo_id:dep,raf,stok:Number(document.getElementById('se-stok').value)||0,min_stok:Number(document.getElementById('se-min').value)||5,birim:document.getElementById('se-bir').value};
+  const r=await apiPost({action:'addStok',data});
+  if(r?.success)await syncAll();else{stoklar.push({...data,id:'STK'+Date.now()});refreshAll();}
+  closeM('m-stok-ekle');toast('Ürün eklendi');
+}
+async function stokSil(id){if(!confirm('Silinsin mi?'))return;const r=await apiPost({action:'deleteStok',stokId:id});if(r?.success)await syncAll();else{stoklar=stoklar.filter(s=>s.id!==id);refreshAll();}toast('Silindi');}
+async function depoEkle(){
+  const ad=document.getElementById('de-ad').value.trim();if(!ad){toast('Depo adı zorunlu');return;}
+  const data={ad,sorumlu:document.getElementById('de-sor').value.trim()||'—',email:document.getElementById('de-email').value.trim(),aciklama:document.getElementById('de-ac').value.trim()||ad};
+  const r=await apiPost({action:'addDepo',data});
+  if(r?.success)await syncAll();else{depolar.push({...data,id:ad.replace(/\s/g,'').substring(0,6).toUpperCase()+'_'+Date.now().toString().slice(-3)});refreshAll();}
+  closeM('m-depo-ekle');toast('Depo oluşturuldu');
+}
+async function depoSil(id){if(!confirm('Depo ve stokları silinsin mi?'))return;const r=await apiPost({action:'deleteDepo',depoId:id});if(r?.success)await syncAll();else{depolar=depolar.filter(d=>d.id!==id);stoklar=stoklar.filter(s=>s.depo_id!==id);refreshAll();}toast('Depo silindi');}
+async function talepOnay(id,durum){
+  const x=talepler.find(t=>t.id===id);if(!x)return;
+  if(durum==='onaylandi'){const s=stoklar.find(s=>s.ad===x.urun_adi&&s.depo_id===x.depo_id);if(s&&Number(s.stok)<Number(x.miktar)){if(!confirm('Stok yetersiz! Yine de onayla?'))return;}}
+  const r=await apiPost({action:'onayTalep',talepId:id,durum});
+  if(r?.success)await syncAll();else{x.durum=durum;if(durum==='onaylandi'){const s=stoklar.find(s=>s.ad===x.urun_adi&&s.depo_id===x.depo_id);if(s)s.stok=Math.max(0,Number(s.stok)-Number(x.miktar));}refreshAll();}
+  toast(durum==='onaylandi'?'Onaylandı':'Reddedildi');
+}
+function userEkle(){
+  const ad=document.getElementById('u-ad').value.trim(),usr=document.getElementById('u-usr').value.trim(),sifre=document.getElementById('u-sifre').value,rol=document.getElementById('u-rol').value,bol=document.getElementById('u-bol').value.trim();
+  if(!ad||!usr||!sifre){toast('Ad, kullanıcı adı ve şifre zorunlu');return;}
+  if(users.find(u=>u.username===usr)){toast('Kullanıcı adı zaten var');return;}
+  users.push({username:usr,password:sifre,ad,rol,bolum:bol});saveUsers();renderUserList();closeM('m-user-ekle');toast('Kullanıcı eklendi');
+}
+function userSil(i){if(!confirm('Silinsin mi?'))return;users.splice(i,1);saveUsers();renderUserList();}
+
+// ═══════════════ RAPOR MODÜLLERİ ═══════════════
+function tarih(){return new Date().toLocaleDateString('tr-TR',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+
+// Excel yardımcıları
+function stokToRows(filtre){
+  const rows=[['Ürün Adı','Depo','Raf','Stok Miktarı','Min. Stok','Birim','Durum']];
+  (filtre||stoklar).forEach(s=>{
+    const st=Number(s.stok),mn=Number(s.min_stok);
+    const dur=st===0?'Tükendi':st<mn?'Kritik':'Normal';
+    rows.push([s.ad,dAd(s.depo_id),s.raf,st,mn,s.birim,dur]);
+  });
+  return rows;
+}
+function talepToRows(filtre){
+  const rows=[['Talep No','Bölüm','Ad Soyad','Depo','Ürün','Miktar','Birim','Gerekçe','Durum','Tarih']];
+  (filtre||talepler).forEach(t=>rows.push([t.id,t.bolum,t.adsoyad,dAd(t.depo_id),t.urun_adi,t.miktar,t.birim,t.gerekce,t.durum,t.olusturma_tarihi||'']));
+  return rows;
+}
+
+function downloadExcel(wb, fname){XLSX.writeFile(wb, fname);}
+
+function styleHeader(ws, cols){
+  const hdr={font:{bold:true,color:{rgb:"FFFFFF"}},fill:{fgColor:{rgb:"185FA5"}},alignment:{horizontal:"center"}};
+  cols.forEach((_,i)=>{const cell=ws[XLSX.utils.encode_cell({r:0,c:i})];if(cell)cell.s=hdr;});
+}
+
+function excelStok(){
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet(stokToRows());
+  ws['!cols']=[{wch:30},{wch:22},{wch:8},{wch:12},{wch:10},{wch:10},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,ws,'Stok Listesi');
+  downloadExcel(wb,'Novawood_Stok_Raporu_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  toast('Excel indirildi: Tam Stok Raporu');
+}
+
+function excelKritik(){
+  const kritik=stoklar.filter(s=>Number(s.stok)<Number(s.min_stok));
+  if(!kritik.length){toast('Kritik stok kalemi yok!');return;}
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet(stokToRows(kritik));
+  ws['!cols']=[{wch:30},{wch:22},{wch:8},{wch:12},{wch:10},{wch:10},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,ws,'Kritik Stoklar');
+  downloadExcel(wb,'Novawood_Kritik_Stok_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  toast('Excel indirildi: '+kritik.length+' kritik kalem');
+}
+
+function excelDepo(){
+  const wb=XLSX.utils.book_new();
+  depolar.forEach(d=>{
+    const ds=stoklar.filter(s=>s.depo_id===d.id);
+    if(!ds.length){const ws=XLSX.utils.aoa_to_sheet([['Bu depoda stok kaydı yok']]);XLSX.utils.book_append_sheet(wb,ws,d.id.substring(0,28));return;}
+    const ws=XLSX.utils.aoa_to_sheet(stokToRows(ds));
+    ws['!cols']=[{wch:28},{wch:20},{wch:8},{wch:12},{wch:10},{wch:10},{wch:10}];
+    XLSX.utils.book_append_sheet(wb,ws,d.ad.substring(0,28));
+  });
+  // Özet sayfası
+  const ozet=[['Depo','Toplam Kalem','Kritik','Normal','Tükendi']];
+  depolar.forEach(d=>{
+    const ds=stoklar.filter(s=>s.depo_id===d.id);
+    ozet.push([d.ad,ds.length,ds.filter(s=>Number(s.stok)<Number(s.min_stok)&&Number(s.stok)>0).length,ds.filter(s=>Number(s.stok)>=Number(s.min_stok)).length,ds.filter(s=>Number(s.stok)===0).length]);
+  });
+  const wsOzet=XLSX.utils.aoa_to_sheet(ozet);
+  wsOzet['!cols']=[{wch:25},{wch:14},{wch:10},{wch:10},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,wsOzet,'ÖZET');
+  // Özet sayfasını başa taşı
+  wb.SheetNames = ['ÖZET', ...wb.SheetNames.filter(n=>n!=='ÖZET')];
+  downloadExcel(wb,'Novawood_Depo_Raporu_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  toast('Excel indirildi: Depo bazlı rapor ('+depolar.length+' sayfa)');
+}
+
+function excelTalepler(){
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet(talepToRows());
+  ws['!cols']=[{wch:10},{wch:18},{wch:18},{wch:20},{wch:22},{wch:8},{wch:8},{wch:35},{wch:12},{wch:18}];
+  XLSX.utils.book_append_sheet(wb,ws,'Talep Geçmişi');
+  // Bekleyenler ayrı
+  const bek=talepler.filter(t=>t.durum==='bekliyor');
+  if(bek.length){const ws2=XLSX.utils.aoa_to_sheet(talepToRows(bek));XLSX.utils.book_append_sheet(wb,ws2,'Bekleyen Talepler');}
+  downloadExcel(wb,'Novawood_Talepler_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  toast('Excel indirildi: Talep geçmişi');
+}
+
+function excelOzet(){
+  const wb=XLSX.utils.book_new();
+  const bek=talepler.filter(t=>t.durum==='bekliyor').length;
+  const onay=talepler.filter(t=>t.durum==='onaylandi').length;
+  const red=talepler.filter(t=>t.durum==='reddedildi').length;
+  const krit=stoklar.filter(s=>Number(s.stok)<Number(s.min_stok)).length;
+  const ozet=[
+    ['NOVAWOOD DEPO ERP — YÖNETİM RAPORU'],
+    ['Rapor Tarihi:', new Date().toLocaleString('tr-TR')],
+    ['Hazırlayan:', currentUser?.ad||'Sistem'],[''],
+    ['── GENEL ──'],
+    ['Toplam Depo:', depolar.length],['Toplam Stok Kalemi:', stoklar.length],
+    ['Kritik Stok Kalemi:', krit],[''],
+    ['── TALEPLER ──'],
+    ['Toplam Talep:', talepler.length],['Bekleyen:', bek],['Onaylanan:', onay],['Reddedilen:', red],[''],
+    ['── DEPO DETAY ──'],['Depo','Kalem','Kritik','Bekleyen Talep']
+  ];
+  depolar.forEach(d=>ozet.push([d.ad,stoklar.filter(s=>s.depo_id===d.id).length,stoklar.filter(s=>s.depo_id===d.id&&Number(s.stok)<Number(s.min_stok)).length,talepler.filter(t=>t.depo_id===d.id&&t.durum==='bekliyor').length]));
+  const ws=XLSX.utils.aoa_to_sheet(ozet);
+  ws['!cols']=[{wch:30},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws,'Yönetim Özeti');
+  downloadExcel(wb,'Novawood_Yonetim_Raporu_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  toast('Excel indirildi: Yönetim özet raporu');
+}
+
+function excelOzel(){
+  const dep=document.getElementById('rep-depo').value;
+  const filtSt=dep?stoklar.filter(s=>s.depo_id===dep):stoklar;
+  const filtTl=dep?talepler.filter(t=>t.depo_id===dep):talepler;
+  const wb=XLSX.utils.book_new();
+  const ws1=XLSX.utils.aoa_to_sheet(stokToRows(filtSt));
+  const ws2=XLSX.utils.aoa_to_sheet(talepToRows(filtTl));
+  XLSX.utils.book_append_sheet(wb,ws1,'Stoklar');
+  XLSX.utils.book_append_sheet(wb,ws2,'Talepler');
+  const fname='Novawood_'+(dep?dep+'_':'')+'Rapor_'+new Date().toISOString().slice(0,10)+'.xlsx';
+  downloadExcel(wb,fname);
+  toast('Excel indirildi: Özel rapor');
+}
+
+// PDF / Yazdır
+function pdfBase(title, tableHtml){
+  document.getElementById('print-date').textContent='Rapor Tarihi: '+tarih()+' | Hazırlayan: '+(currentUser?.ad||'Sistem');
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${title}</title>
+  <style>
+    body{font-family:Arial,sans-serif;font-size:11px;margin:20px;color:#1a1a1a}
+    .header{text-align:center;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #185FA5}
+    .header img{height:36px;margin-bottom:6px}
+    .header h1{font-size:15px;margin:4px 0}
+    .header p{font-size:10px;color:#666}
+    table{width:100%;border-collapse:collapse;margin-top:10px;font-size:10px}
+    th{background:#185FA5;color:#fff;padding:6px 8px;text-align:left;font-size:10px}
+    td{padding:5px 8px;border-bottom:.5px solid #ddd}
+    tr:nth-child(even) td{background:#f7f7f5}
+    .b-ok{color:#3B6D11;font-weight:600}.b-low{color:#854F0B;font-weight:600}.b-out{color:#A32D2D;font-weight:600}
+    .footer{margin-top:16px;font-size:9px;color:#999;text-align:center}
+    @media print{.no-print{display:none}}
+  </style></head><body>
+  <div class="header">
+    <img src="data:image/png;base64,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" alt="Novawood">
+    <h1>${title}</h1>
+    <p>Rapor Tarihi: ${tarih()} | Hazırlayan: ${currentUser?.ad||'Sistem'} | Novawood Depo ERP v3.0</p>
+  </div>
+  ${tableHtml}
+  <div class="footer">Novawood Interiors & Exteriors — Depo ERP Sistemi — Depo Şefi: Resul Kalkan</div>
+  <script>window.onload=function(){window.print();}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+function stokTableHtml(fil){
+  return`<table><thead><tr><th>Ürün Adı</th><th>Depo</th><th>Raf</th><th>Stok</th><th>Min</th><th>Birim</th><th>Durum</th></tr></thead><tbody>
+  ${(fil||stoklar).map(s=>{const st=Number(s.stok),mn=Number(s.min_stok),cls=st===0?'b-out':st<mn?'b-low':'b-ok',dur=st===0?'Tükendi':st<mn?'Kritik':'Normal';
+  return`<tr><td>${s.ad}</td><td>${dAd(s.depo_id)}</td><td>${s.raf}</td><td><strong>${st}</strong></td><td>${mn}</td><td>${s.birim}</td><td class="${cls}">${dur}</td></tr>`;}).join('')}
+  </tbody></table>`;
+}
+
+function talepTableHtml(fil){
+  return`<table><thead><tr><th>No</th><th>Bölüm</th><th>Ad Soyad</th><th>Depo</th><th>Ürün</th><th>Miktar</th><th>Gerekçe</th><th>Durum</th><th>Tarih</th></tr></thead><tbody>
+  ${(fil||talepler).map(t=>`<tr><td>${t.id}</td><td>${t.bolum}</td><td>${t.adsoyad}</td><td>${dAd(t.depo_id)}</td><td>${t.urun_adi}</td><td>${t.miktar} ${t.birim}</td><td>${t.gerekce}</td><td>${t.durum}</td><td>${t.olusturma_tarihi||''}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+function pdfStok(){pdfBase('Tam Stok Raporu',stokTableHtml());}
+function pdfKritik(){
+  const k=stoklar.filter(s=>Number(s.stok)<Number(s.min_stok));
+  if(!k.length){toast('Kritik stok kalemi yok!');return;}
+  pdfBase('Kritik Stok Raporu',stokTableHtml(k));
+}
+function pdfDepo(){
+  let html='';
+  depolar.forEach(d=>{
+    const ds=stoklar.filter(s=>s.depo_id===d.id);
+    html+=`<h3 style="margin-top:16px;font-size:13px;color:#185FA5">${d.ad} — ${ds.length} kalem</h3>`;
+    html+=ds.length?stokTableHtml(ds):'<p style="font-size:11px;color:#999">Bu depoda kayıt yok.</p>';
+  });
+  pdfBase('Depo Bazlı Stok Raporu',html);
+}
+function pdfTalepler(){pdfBase('Talep Geçmişi',talepTableHtml());}
+function pdfOzet(){
+  const bek=talepler.filter(t=>t.durum==='bekliyor').length,onay=talepler.filter(t=>t.durum==='onaylandi').length,red=talepler.filter(t=>t.durum==='reddedildi').length,krit=stoklar.filter(s=>Number(s.stok)<Number(s.min_stok)).length;
+  const html=`
+  <table><thead><tr><th colspan="2">GENEL ÖZET</th></tr></thead><tbody>
+  <tr><td>Toplam Depo</td><td><strong>${depolar.length}</strong></td></tr>
+  <tr><td>Toplam Stok Kalemi</td><td><strong>${stoklar.length}</strong></td></tr>
+  <tr><td>Kritik Stok</td><td><strong class="b-out">${krit}</strong></td></tr>
+  <tr><td>Toplam Talep</td><td><strong>${talepler.length}</strong></td></tr>
+  <tr><td>Bekleyen Talep</td><td><strong class="b-low">${bek}</strong></td></tr>
+  <tr><td>Onaylanan Talep</td><td><strong class="b-ok">${onay}</strong></td></tr>
+  <tr><td>Reddedilen Talep</td><td><strong class="b-out">${red}</strong></td></tr>
+  </tbody></table>
+  <h3 style="margin-top:16px;font-size:12px">Depo Detay</h3>
+  <table><thead><tr><th>Depo</th><th>Kalem</th><th>Kritik</th><th>Bekleyen Talep</th></tr></thead><tbody>
+  ${depolar.map(d=>`<tr><td>${d.ad}</td><td>${stoklar.filter(s=>s.depo_id===d.id).length}</td><td>${stoklar.filter(s=>s.depo_id===d.id&&Number(s.stok)<Number(s.min_stok)).length}</td><td>${talepler.filter(t=>t.depo_id===d.id&&t.durum==='bekliyor').length}</td></tr>`).join('')}
+  </tbody></table>
+  ${krit>0?'<h3 style="margin-top:16px;font-size:12px;color:#A32D2D">Kritik Stok Detayı</h3>'+stokTableHtml(stoklar.filter(s=>Number(s.stok)<Number(s.min_stok))):''}`;
+  pdfBase('Yönetim Özet Raporu',html);
+}
+function pdfOzel(){
+  const dep=document.getElementById('rep-depo').value;
+  const filtSt=dep?stoklar.filter(s=>s.depo_id===dep):stoklar;
+  const filtTl=dep?talepler.filter(t=>t.depo_id===dep):talepler;
+  const title=(dep?dAd(dep)+' — ':'')+'Özel Rapor';
+  pdfBase(title,stokTableHtml(filtSt)+talepTableHtml(filtTl));
+}
+
+// AYARLAR
+function cfgKaydet(){
+  const url=document.getElementById('cfg-url').value.trim(),sec=document.getElementById('cfg-sec').value.trim();
+  localStorage.setItem('erp_url_override',url);localStorage.setItem('erp_sec_override',sec);
+  toast('Kaydedildi — yeni URL ile bağlanılıyor...');syncAll();
+}
+function testBag(){setConn('y','Test ediliyor...');api({action:'getDepolar'}).then(r=>{if(r&&!r.error){setConn('g','Bağlı ✓');toast('Bağlantı başarılı!');}else{setConn('r','Hata: '+(r?.error||'?'));}}).catch(()=>setConn('r','Bağlanamadı'));}
+function setConn(c,t){document.getElementById('cdot').className='dot '+c;document.getElementById('ctxt').textContent=t;}
+
+// UTILS
+function showTab(t){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+t)?.classList.add('on');
+  const tabs=['dashboard','stok','depolar','talepler','qr','talep-new','rapor','ayarlar'];
+  const i=tabs.indexOf(t);if(i>=0)document.querySelectorAll('.nb')[i]?.classList.add('on');
+}
+function fTalep(d,btn){tFil=d;document.querySelectorAll('#tab-talepler .btn').forEach(b=>b.style.fontWeight='');btn&&(btn.style.fontWeight='600');renderTalepler();}
+function openM(id){fillSelects();document.getElementById(id)?.classList.add('on');}
+function closeM(id){document.getElementById(id)?.classList.remove('on');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('ov'))e.target.classList.remove('on');});
+let toastT;
+function toast(msg,d=2800){const e=document.getElementById('toast');e.textContent=msg;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',d);}
+</script>
+</body>
+</html>
